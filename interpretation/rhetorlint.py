@@ -1,4 +1,4 @@
-"""Strict, bounded bridge to the local RhetorLint 0.1 reference engine.
+"""Strict, bounded bridge to a local RhetorLint 0.1 or 0.2 reference engine.
 
 RhetorLint marks visible language patterns.  This module deliberately omits
 its de-spun ``strip`` from WW3 output because removing qualifiers such as
@@ -137,9 +137,12 @@ FAMILIES = {
 }
 LEVELS = {"info", "note", "warning"}
 _RULE_ID = re.compile(r"^[a-z0-9-]+\.[a-z0-9-]+$")
-_COMPATIBLE_VERSION = re.compile(r"^0\.1(?:\.\d+)?$")
+# 0.2 reviewed 2026-12-26 at core 0.2.0 and rules-en 0.2.1: results still
+# declare format "0.1", and the pack adds no rule key, and no family or level
+# missing from the sets above.
+_COMPATIBLE_VERSION = re.compile(r"^(0\.[12])(?:\.\d+)?$")
 _PACK_ID = "@rhetorlint/rules-en"
-_COMPATIBLE_PACK_VERSION = re.compile(r"^0\.1\.\d+$")
+_COMPATIBLE_PACK_VERSION = re.compile(r"^0\.[12]\.\d+$")
 _RAW_FIELDS = (
     ("title", "headline"),
     ("summary", "description"),
@@ -590,9 +593,13 @@ def _validate_result(value: Any, passage: Passage) -> dict[str, Any]:
         raise RhetorLintInvalidOutput()
     engine_version = _bounded_string(engine.get("version"), 50)
     rules_version = _bounded_string(engine.get("rules"), 200)
-    if not _COMPATIBLE_VERSION.fullmatch(engine_version):
+    compatible = _COMPATIBLE_VERSION.fullmatch(engine_version)
+    if compatible is None:
         raise RhetorLintPackUnrecognized()
-    if not rules_version.startswith(f"{_PACK_ID}@0.1."):
+    # Engine and pack must be the same minor version.  The 0.2 pack's agency
+    # note describes the 0.2 engine's narrower detector, and would be false of
+    # many marks an 0.1 engine makes.
+    if not rules_version.startswith(f"{_PACK_ID}@{compatible[1]}."):
         raise RhetorLintPackUnrecognized()
 
     normalized_marks = []

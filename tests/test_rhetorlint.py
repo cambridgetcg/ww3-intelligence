@@ -362,7 +362,7 @@ def test_validator_rejects_rewrite_and_incompatible_result():
         _validate_result(_result(passage, rewrite="invented plain truth"), passage)
 
     incompatible = _result(passage)
-    incompatible["engine"]["version"] = "0.2.0"
+    incompatible["engine"]["version"] = "0.3.0"
     with pytest.raises(RhetorLintInvalidOutput):
         _validate_result(incompatible, passage)
 
@@ -565,9 +565,30 @@ def test_unreviewed_pack_vocabulary_fails_the_run_rather_than_dropping_a_mark():
         assert isinstance(raised.value, RhetorLintInvalidOutput)
 
     newer_pack = _result(passage)
-    newer_pack["engine"]["rules"] = "@rhetorlint/rules-en@0.2.0"
+    newer_pack["engine"]["rules"] = "@rhetorlint/rules-en@0.3.0"
     with pytest.raises(RhetorLintPackUnrecognized):
         _validate_result(newer_pack, passage)
+
+
+@pytest.mark.parametrize(("engine", "pack", "accepted"), [
+    ("0.1.2", "0.1.2", True),
+    ("0.2.0", "0.2.1", True),
+    # The 0.2 pack's agency note is false of many marks an 0.1 engine makes.
+    ("0.1.3", "0.2.0", False),
+    ("0.2.0", "0.1.2", False),
+    ("0.3.0", "0.3.0", False),
+    ("0.20.0", "0.20.0", False),
+])
+def test_engine_and_pack_must_be_one_reviewed_minor_version(engine, pack, accepted):
+    passage = _passage()
+    payload = _result(passage)
+    payload["engine"]["version"] = engine
+    payload["engine"]["rules"] = f"@rhetorlint/rules-en@{pack}"
+    if accepted:
+        assert _validate_result(payload, passage)["engine"]["version"] == engine
+        return
+    with pytest.raises(RhetorLintPackUnrecognized):
+        _validate_result(payload, passage)
 
 
 def test_declared_pack_identity_is_read_and_an_unreviewed_pack_is_rejected(tmp_path):
@@ -584,9 +605,14 @@ def test_declared_pack_identity_is_read_and_an_unreviewed_pack_is_rejected(tmp_p
     assert pack.version == "0.1.2"
     assert pack.declared_rule_ids == ("hedge.softener", "shouting.caps")
 
+    path.write_text(json.dumps({
+        "id": "@rhetorlint/rules-en", "version": "0.2.1", "rules": [],
+    }))
+    assert _rules_pack(path).version == "0.2.1"
+
     for unreviewed in (
         {"id": "@rhetorlint/rules-fr", "version": "0.1.2", "rules": []},
-        {"id": "@rhetorlint/rules-en", "version": "0.2.0", "rules": []},
+        {"id": "@rhetorlint/rules-en", "version": "0.3.0", "rules": []},
         {"id": "@rhetorlint/rules-en", "version": "0.1.2", "rules": [{"id": "x.y"}]},
         {"id": "@rhetorlint/rules-en", "version": "0.1.2"},
     ):

@@ -37,7 +37,7 @@ Optional:
 - Streamlit + Plotly + Pandas dashboard (`requirements-dashboard.txt`)
 - local Claude Code CLI for explicit JSON transformation; no Anthropic Python
   SDK/API-key path
-- local RhetorLint 0.1 reference checkout plus Node, used only by the explicit
+- local RhetorLint 0.1 or 0.2 reference checkout plus Node, used only by the explicit
   rhetoric command or `casefile --rhetorlint`; both are trusted local code
   running with the current user's privileges
 

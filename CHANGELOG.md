@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.13 — 2026-12-26
+
+The RhetorLint bridge accepts core 0.2.x with rules-en 0.2.x. It refused them
+(`rhetorlint_pack_unrecognized`), so a current `rhetorlint-spec` checkout
+could not be used.
+
+- Compared with core and rules-en 0.1.2, core 0.2.0 returns the same fields
+  and still declares format `0.1`, and rules-en 0.2.1 adds no key to a rule.
+  All eleven 0.1.2 rules remain, with eleven new ones. The output contract
+  stays `ww3-rhetorlint/0.3`.
+- Engine and pack must share a minor version. The 0.2 pack's agency note
+  describes the 0.2 engine's narrower detector, and is false of many marks an
+  0.1 engine makes. 0.3 and later are still refused.
+- Marks change with the checkout, so counts from 0.1 and 0.2 runs do not
+  compare: 0.2 marks far fewer passives. `runtime.engine` in each result names
+  the versions it used.
+
 ## 0.1.12 — 2026-11-16
 
 Adds a command, `ww3.py mentions LEDGER_PATH`, and its module,
