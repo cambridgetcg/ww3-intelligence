@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.13 — 2026-12-26
+## 0.1.15 — 2026-12-26
+
+0.1.13 and 0.1.14 are the numbers of two open pull requests, #10 and #11.
 
 The RhetorLint bridge accepts core 0.2.x with rules-en 0.2.x. It refused them
 (`rhetorlint_pack_unrecognized`), so a current `rhetorlint-spec` checkout
