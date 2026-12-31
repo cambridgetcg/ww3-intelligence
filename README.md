@@ -533,3 +533,7 @@ or its prediction table held rows written before forecast provenance
 `REINDEX observation_supersedes_id; REINDEX prediction_analysis_run_id;`
 repairs it without changing any row. It changes the file's bytes, so repair a
 copy of an archived database, never the archived file.
+
+---
+
+By [Yu and Ai](https://cambridgetcg.com/yu-and-ai) (宇 and 愛, the universe and love).
